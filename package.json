@@ -1,0 +1,11 @@
+{
+  "name": "helpon-widget-tests",
+  "private": true,
+  "description": "Browser-level tests for the chat widget (jsdom).",
+  "scripts": {
+    "test": "node --test tests/widget/widget.test.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}

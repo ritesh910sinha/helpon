@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "helpon"
+version = "0.2.0"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "pydantic>=2.6",
+  "pydantic-settings>=2.2",
+  "pyyaml>=6.0",
+  "openai>=1.30",
+  "qdrant-client>=1.9",
+  "redis>=5.0",
+  "tiktoken>=0.7",
+  "pypdf>=4.2",
+  "beautifulsoup4>=4.12",
+  "tenacity>=8.2",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+rerank = ["sentence-transformers>=2.7"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.4", "mypy>=1.10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+helpon = ["api/static/*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008"]   # FastAPI's Depends() in argument defaults is the intended pattern
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+"src/helpon/generation/prompts.py" = ["E501"]   # prompt text reads better unwrapped
+"evaluation/judge.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"

@@ -1,0 +1,228 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="scrollduck" translate="label" sortOrder="900">
+            <label>ScrollDuck</label>
+        </tab>
+        <section id="scrollduck_helpon" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>Helpon AI Shopping Assistant</label>
+            <tab>scrollduck</tab>
+            <resource>ScrollDuck_Helpon::config</resource>
+
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>General</label>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="api_url" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Helpon API URL</label>
+                    <comment>For example https://chat.example.com (no trailing slash).</comment>
+                    <validate>validate-url</validate>
+                </field>
+                <field id="site_key" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Site Key</label>
+                    <comment>The PUBLIC site key from Helpon's tenants.yaml (pk_...). Never put the secret API key here.</comment>
+                </field>
+                <field id="product_button" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show "Ask about this product" Button</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="button_label" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Button Label</label>
+                    <depends><field id="product_button">1</field></depends>
+                </field>
+                <field id="ask_prompt" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Question Sent by the Button</label>
+                    <comment>{name} is replaced by the product name.</comment>
+                    <depends><field id="product_button">1</field></depends>
+                </field>
+            </group>
+
+            <group id="appearance" translate="label comment" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Appearance</label>
+                <comment>Colours, font and shape of the chat window. When off, the look configured for this store in Helpon is used.</comment>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Use These Settings</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="primary_color" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Primary Colour</label>
+                    <comment>Header, buttons and the shopper's own messages.</comment>
+                    <frontend_model>ScrollDuck\Helpon\Block\Adminhtml\System\Config\ColorPicker</frontend_model>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\HexColor</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="on_primary_color" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Text on Primary Colour</label>
+                    <frontend_model>ScrollDuck\Helpon\Block\Adminhtml\System\Config\ColorPicker</frontend_model>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\HexColor</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="text_color" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Text Colour</label>
+                    <frontend_model>ScrollDuck\Helpon\Block\Adminhtml\System\Config\ColorPicker</frontend_model>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\HexColor</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="background_color" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Background Colour</label>
+                    <frontend_model>ScrollDuck\Helpon\Block\Adminhtml\System\Config\ColorPicker</frontend_model>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\HexColor</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="surface_color" translate="label" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Conversation Background</label>
+                    <frontend_model>ScrollDuck\Helpon\Block\Adminhtml\System\Config\ColorPicker</frontend_model>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\HexColor</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="bot_bubble_color" translate="label" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Assistant Message Background</label>
+                    <frontend_model>ScrollDuck\Helpon\Block\Adminhtml\System\Config\ColorPicker</frontend_model>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\HexColor</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="border_color" translate="label" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Border Colour</label>
+                    <frontend_model>ScrollDuck\Helpon\Block\Adminhtml\System\Config\ColorPicker</frontend_model>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\HexColor</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="font_mode" translate="label" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Font</label>
+                    <source_model>ScrollDuck\Helpon\Model\Config\Source\FontMode</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="font_family" translate="label comment" type="text" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Font Family</label>
+                    <comment>CSS font-family, e.g. "Playfair Display", Georgia, serif. The font must already be loaded by your theme.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                        <field id="font_mode">custom</field>
+                    </depends>
+                </field>
+                <field id="font_size" translate="label comment" type="text" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Font Size</label>
+                    <comment>e.g. 14px. Empty = default.</comment>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\CssLength</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="radius" translate="label comment" type="text" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Corner Radius</label>
+                    <comment>e.g. 0px for square corners, 12px for rounded. Empty = default.</comment>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\CssLength</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="shadow" translate="label" type="select" sortOrder="130" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Drop Shadow</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="panel_width" translate="label comment" type="text" sortOrder="140" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Chat Window Width</label>
+                    <comment>e.g. 380px. On phones the window always uses the full width.</comment>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\CssLength</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="panel_height" translate="label comment" type="text" sortOrder="150" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Chat Window Height</label>
+                    <comment>e.g. 560px or 70vh.</comment>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\CssLength</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+            </group>
+
+            <group id="launcher" translate="label" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Chat Button</label>
+                <field id="show" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Floating Chat Button</label>
+                    <comment>When No, the chat opens only from "Ask about this product" buttons and elements with data-helpon-ask.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="label" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Button Text</label>
+                    <comment>Empty = default ("Ask us" / "Spør oss").</comment>
+                </field>
+                <field id="position" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Position</label>
+                    <source_model>ScrollDuck\Helpon\Model\Config\Source\LauncherPosition</source_model>
+                </field>
+                <field id="icon" translate="label comment" type="image" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Button Icon</label>
+                    <comment>Optional small icon (png, jpg, gif).</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Image</backend_model>
+                    <upload_dir config="system/filesystem/media" scope_info="1">scrollduck/helpon/launcher</upload_dir>
+                    <base_url type="media" scope_info="1">scrollduck/helpon/launcher</base_url>
+                </field>
+            </group>
+
+            <group id="header" translate="label" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Chat Window Header</label>
+                <field id="title" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Title</label>
+                    <comment>Empty = the store name configured in Helpon.</comment>
+                </field>
+                <field id="subtitle" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Subtitle</label>
+                </field>
+                <field id="logo" translate="label comment" type="image" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Logo</label>
+                    <comment>Shown in the header (png, jpg, gif). Around 28px high.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Image</backend_model>
+                    <upload_dir config="system/filesystem/media" scope_info="1">scrollduck/helpon/logo</upload_dir>
+                    <base_url type="media" scope_info="1">scrollduck/helpon/logo</base_url>
+                </field>
+            </group>
+
+            <group id="cards" translate="label" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Product Cards</label>
+                <field id="layout" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Layout</label>
+                    <source_model>ScrollDuck\Helpon\Model\Config\Source\CardLayout</source_model>
+                </field>
+                <field id="image_ratio" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Image Shape</label>
+                    <source_model>ScrollDuck\Helpon\Model\Config\Source\ImageRatio</source_model>
+                </field>
+                <field id="show_price" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Price</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="show_stock" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Show Stock Status</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="button_label" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Card Button Text</label>
+                    <comment>e.g. "View product". Empty = no button (the whole card is still a link).</comment>
+                </field>
+                <field id="max" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Maximum Cards per Answer</label>
+                    <comment>1 to 6. Empty = 3.</comment>
+                    <validate>validate-digits validate-digits-range digits-range-1-6</validate>
+                </field>
+            </group>
+
+            <group id="advanced" translate="label" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Advanced Styling</label>
+                <field id="auto_theme" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Take Colour and Font from the Store Theme</label>
+                    <comment>Reads the primary colour from a CSS variable of your theme (Hyvä/Tailwind) and uses the page font.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="primary_var" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>CSS Variable with the Primary Colour</label>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\CssVariable</backend_model>
+                    <depends><field id="auto_theme">1</field></depends>
+                </field>
+                <field id="custom_css" translate="label comment" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Custom CSS</label>
+                    <comment><![CDATA[Applied inside the chat widget. Target its parts, e.g. <code>.card { border-radius: 0 }</code>. From your theme's CSS you can also use <code>#helpon-root::part(card) { ... }</code>. Available parts: launcher, panel, header, header-logo, header-title, close, message, message-bot, message-user, chip, input, send, cards, card, card-image, card-title, card-price, card-stock, card-button.]]></comment>
+                    <backend_model>ScrollDuck\Helpon\Model\Config\Backend\CustomCss</backend_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

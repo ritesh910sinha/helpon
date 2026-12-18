@@ -1,0 +1,20 @@
+<?php
+/**
+ * "Ask about this product" button. The widget listens for clicks on [data-helpon-ask]
+ * and sends the attribute value as the first question.
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \ScrollDuck\Helpon\ViewModel\Assistant $viewModel */
+$viewModel = $block->getData('view_model');
+if (!$viewModel->showAskButton()) {
+    return;
+}
+?>
+<div class="helpon-ask-wrapper mt-3" style="margin-top:12px">
+    <button type="button" class="action secondary btn helpon-ask"
+            data-helpon-ask="<?= $escaper->escapeHtmlAttr($viewModel->getAskPrompt()) ?>">
+        <span><?= $escaper->escapeHtml(__($viewModel->getButtonLabel())) ?></span>
+    </button>
+</div>

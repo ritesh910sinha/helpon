@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "mode": "plain",
+    "n": 11,
+    "hit_rate": 0.909,
+    "mrr": 0.773,
+    "by_type": {
+      "attribute": {
+        "n": 2,
+        "hit_rate": 1.0,
+        "mrr": 0.75
+      },
+      "company": {
+        "n": 1,
+        "hit_rate": 1.0,
+        "mrr": 1.0
+      },
+      "policy": {
+        "n": 3,
+        "hit_rate": 1.0,
+        "mrr": 0.833
+      },
+      "product": {
+        "n": 3,
+        "hit_rate": 1.0,
+        "mrr": 1.0
+      },
+      "sku": {
+        "n": 2,
+        "hit_rate": 0.5,
+        "mrr": 0.25
+      }
+    },
+    "unanswerable_skipped": 2
+  },
+  "rows": [
+    {
+      "type": "policy",
+      "question": "How long does overnight shipping take?",
+      "hit_rate": 1.0,
+      "mrr": 0.5,
+      "retrieved": [
+        "magento:product:24-WB07",
+        "magento:cms_page:customer-service",
+        "magento:product:24-UB02",
+        "magento:product:24-MB03"
+      ],
+      "filters": ""
+    },
+    {
+      "type": "policy",
+      "question": "Do you deliver on weekends?",
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "retrieved": [
+        "magento:cms_page:customer-service",
+        "magento:product:24-WB07",
+        "magento:product:MH05",
+        "magento:product:24-UB02",
+        "magento:product:24-WB04"
+      ],
+      "filters": ""
+    },
+    {
+      "type": "policy",
+      "question": "Is there an extra shipping charge for Alaska or Hawaii?",
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "retrieved": [
+        "magento:cms_page:customer-service"
+      ],
+      "filters": ""
+    },
+    {
+      "type": "company",
+      "question": "How many stores does Luma have?",
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "retrieved": [
+        "magento:cms_page:about-us",
+        "magento:cms_page:customer-service",
+        "magento:product:24-WG09",
+        "magento:product:WS02",
+        "magento:product:MP02"
+      ],
+      "filters": ""
+    },
+    {
+      "type": "product",
+      "question": "What is the Crown Summit Backpack made of?",
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "retrieved": [
+        "magento:product:24-MB03",
+        "magento:product:24-MB02",
+        "magento:product:MJ01",
+        "magento:product:24-WB03",
+        "magento:product:24-WB06"
+      ],
+      "filters": ""
+    },
+    {
+      "type": "product",
+      "question": "Do you have a bag for hiking?",
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "retrieved": [
+        "magento:product:24-MB04",
+        "magento:product:24-WB06",
+        "magento:product:24-MB02",
+        "magento:product:24-MB03",
+        "magento:product:24-WB03"
+      ],
+      "filters": ""
+    },
+    {
+      "type": "product",
+      "question": "I need a duffle bag for the gym",
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "retrieved": [
+        "magento:product:24-MB01",
+        "magento:product:24-UB02",
+        "magento:product:24-WB01",
+        "magento:product:24-WB07",
+        "magento:product:24-WB02"
+      ],
+      "filters": ""
+    },
+    {
+      "type": "attribute",
+      "question": "Do we have a white tee in size M for women?",
+      "hit_rate": 1.0,
+      "mrr": 0.5,
+      "retrieved": [
+        "magento:product:WS08",
+        "magento:product:WS09",
+        "magento:product:WS04",
+        "magento:product:WS06",
+        "magento:product:WS10"
+      ],
+      "filters": ""
+    },
+    {
+      "type": "attribute",
+      "question": "Which women's tees come in black?",
+      "hit_rate": 1.0,
+      "mrr": 1.0,
+      "retrieved": [
+        "magento:product:WS08",
+        "magento:product:WS07",
+        "magento:product:WS09",
+        "magento:product:WS04",
+        "magento:product:WS10"
+      ],
+      "filters": ""
+    },
+    {
+      "type": "sku",
+      "question": "Do you have WS07?",
+      "hit_rate": 1.0,
+      "mrr": 0.5,
+      "retrieved": [
+        "magento:product:WB02",
+        "magento:product:WS07",
+        "magento:product:WS10",
+        "magento:product:WJ07",
+        "magento:product:WS05"
+      ],
+      "filters": ""
+    },
+    {
+      "type": "sku",
+      "question": "Tell me about 24-MB04",
+      "hit_rate": 0.0,
+      "mrr": 0.0,
+      "retrieved": [
+        "magento:product:24-MG02",
+        "magento:product:24-MG04",
+        "magento:product:24-MG01",
+        "magento:product:24-WG01",
+        "magento:product:24-WG09"
+      ],
+      "filters": ""
+    }
+  ]
+}

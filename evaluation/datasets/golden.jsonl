@@ -1,0 +1,13 @@
+{"type": "policy", "question": "How long does overnight shipping take?", "expected_sources": ["magento:cms_page:customer-service"]}
+{"type": "policy", "question": "Do you deliver on weekends?", "expected_sources": ["magento:cms_page:customer-service"]}
+{"type": "policy", "question": "Is there an extra shipping charge for Alaska or Hawaii?", "expected_sources": ["magento:cms_page:customer-service"]}
+{"type": "company", "question": "How many stores does Luma have?", "expected_sources": ["magento:cms_page:about-us"]}
+{"type": "product", "question": "What is the Crown Summit Backpack made of?", "expected_sources": ["magento:product:24-MB03"], "expected_answer": "Nylon and polyester."}
+{"type": "product", "question": "Do you have a bag for hiking?", "expected_sources": ["magento:product:24-MB03", "magento:product:24-MB04"]}
+{"type": "product", "question": "I need a duffle bag for the gym", "expected_sources": ["magento:product:24-MB01"]}
+{"type": "attribute", "question": "Do we have a white tee in size M for women?", "expected_sources": ["magento:product:WS07", "magento:product:WS09"]}
+{"type": "attribute", "question": "Which women's tees come in black?", "expected_sources": ["magento:product:WS07", "magento:product:WS08"]}
+{"type": "sku", "question": "Do you have WS07?", "expected_sources": ["magento:product:WS07"]}
+{"type": "sku", "question": "Tell me about 24-MB04", "expected_sources": ["magento:product:24-MB04"]}
+{"type": "unanswerable", "question": "Do you sell laptops?", "expected_sources": []}
+{"type": "unanswerable", "question": "Can I pay with cryptocurrency?", "expected_sources": []}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Helpon widget demo</title>
+  <style>
+    body { font-family: Georgia, serif; margin: 0; background: #fafafa; color: #222; }
+    header { padding: 16px 32px; background: #222; color: #fff; font-size: 20px; }
+    main { display: flex; gap: 40px; padding: 40px 32px; max-width: 1000px; margin: auto; flex-wrap: wrap; }
+    .photo { width: 360px; height: 360px; background: #e9e4da; display: flex; align-items: center;
+             justify-content: center; color: #777; }
+    h1 { margin-top: 0; } .price { font-size: 24px; margin: 8px 0 20px; }
+    button { font-size: 16px; padding: 12px 18px; margin-right: 8px; cursor: pointer; }
+    .ask { background: #fff; border: 1px solid #222; }
+    .note { margin-top: 30px; font-size: 13px; color: #666; max-width: 420px; }
+  </style>
+</head>
+<body>
+  <header>Demo store (fake product page)</header>
+  <main>
+    <div class="photo">product photo</div>
+    <div>
+      <h1>Juliana Short-Sleeve Tee</h1>
+      <div class="price">$42.00</div>
+      <button>Add to cart</button>
+      <!-- any element with data-helpon-ask opens the chat; its value is sent as the question -->
+      <button class="ask" data-helpon-ask="Tell me about the Juliana Short-Sleeve Tee">Ask about this product</button>
+      <p class="note">This page pretends to be the product page of SKU WS07, so the widget
+        scopes answers to that product and shows product starter questions. Requires the demo
+        tenant (site key <code>pk_demo_local</code>) in <code>config/tenants.yaml</code>.</p>
+    </div>
+  </main>
+  <script src="/widget/widget.js" defer></script>
+  <script>
+    window.addEventListener("load", function () {
+      Helpon.init({
+        apiUrl: window.location.origin,
+        siteKey: "pk_demo_local",
+        page: { type: "product", sku: "WS07", name: "Juliana Short-Sleeve Tee" }
+      });
+    });
+  </script>
+</body>
+</html>

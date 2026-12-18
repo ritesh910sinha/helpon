@@ -1,0 +1,8 @@
+# Caddy gets and renews the HTTPS certificate for {$HELPON_DOMAIN} automatically.
+{$HELPON_DOMAIN} {
+	encode gzip
+	reverse_proxy api:8000 {
+		# answers stream token by token: never buffer them
+		flush_interval -1
+	}
+}

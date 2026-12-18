@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <scrollduck_helpon>
+            <general>
+                <enabled>0</enabled>
+                <product_button>1</product_button>
+                <button_label>Ask about this product</button_label>
+                <ask_prompt>Tell me about {name}</ask_prompt>
+            </general>
+            <appearance>
+                <enabled>0</enabled>
+                <primary_color>#1f6feb</primary_color>
+                <on_primary_color>#ffffff</on_primary_color>
+                <text_color>#1d1d1f</text_color>
+                <background_color>#ffffff</background_color>
+                <surface_color>#f6f7f9</surface_color>
+                <bot_bubble_color>#ffffff</bot_bubble_color>
+                <border_color>#e4e6ea</border_color>
+                <font_mode>inherit</font_mode>
+                <shadow>1</shadow>
+            </appearance>
+            <launcher>
+                <show>1</show>
+            </launcher>
+            <cards>
+                <show_price>1</show_price>
+                <show_stock>1</show_stock>
+            </cards>
+            <advanced>
+                <auto_theme>0</auto_theme>
+                <primary_var>--color-primary</primary_var>
+            </advanced>
+        </scrollduck_helpon>
+    </default>
+</config>

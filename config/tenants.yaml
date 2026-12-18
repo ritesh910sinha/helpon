@@ -1,0 +1,60 @@
+# One entry per store that embeds the chat widget.
+#
+# site_key        PUBLIC key used by the widget (it is visible in the page source, so it is NOT a
+#                 secret). Protection comes from allowed_origins + rate limiting.
+# allowed_origins websites allowed to call the widget API (scheme + host [+ port], no trailing slash)
+# collection      Qdrant collection with this store's data (empty = QDRANT_COLLECTION from .env)
+# starter_prompts quick questions shown in the chat window; {name} = current product name
+tenants:
+  demo:
+    name: Luma demo store
+    site_key: pk_demo_local
+    allowed_origins:
+      - https://demo.local          # local Magento stores (mkcert certificates)
+      - https://luma.local
+      - https://localhost:8443      # helpon's own demo page over HTTPS (make run-https)
+      - http://localhost:8000       # ... and over plain HTTP (make run)
+      - http://127.0.0.1:8000
+    collection: ""
+    language: en
+    currency: USD
+    theme_color: "#1f6feb"            # shortcut for theme.colors.primary
+    greeting: "Hi! Ask me about products, sizes, delivery or returns."
+    # Full look of the widget. Every key is optional; empty = built-in default.
+    # A Magento store can override any of this in its admin (ScrollDuck > Helpon).
+    theme:
+      font_family: inherit            # use the website's own font
+      radius: 12px
+      launcher: { position: right }
+      cards: { layout: list, image_ratio: "1 / 1", show_price: true, show_stock: true, max: 3 }
+      # colors: { primary: "#1f6feb", on_primary: "#ffffff", text: "#1d1d1f", background: "#ffffff",
+      #           surface: "#f6f7f9", bot_bubble: "#ffffff", border: "#e4e6ea" }
+      # header: { title: "", subtitle: "", logo_url: "" }
+      # custom_css: ".card { border-width: 2px }"
+      # auto: { enabled: true, primary_var: "--color-primary" }   # Hyvä/Tailwind sites
+    starter_prompts:
+      product:
+        - "Tell me about {name}"
+        - "Which sizes and colors are available for {name}?"
+        - "How long does delivery take?"
+      default:
+        - "Help me find a gift"
+        - "How long does delivery take?"
+        - "What is your return policy?"
+
+  # Example for a Norwegian store (fill in and enable when the data is ingested):
+  # myntia:
+  #   name: Myntia
+  #   site_key: pk_myntia_change_me
+  #   allowed_origins: [https://www.myntia.no, https://myntia.no]
+  #   collection: myntia_store
+  #   language: no
+  #   currency: NOK
+  #   theme:
+  #     colors: { primary: "#8a6d1d" }
+  #     font_family: inherit
+  #     cards: { layout: grid, image_ratio: "1 / 1", button_label: "Se produktet" }
+  #   greeting: "Hei! Spør meg om mynter, levering eller retur."
+  #   starter_prompts:
+  #     product: ["Fortell meg om {name}", "Hvilken tilstand er mynten i?", "Hva er leveringstiden?"]
+  #     default: ["Hjelp meg å finne en mynt", "Hva er leveringstiden?"]

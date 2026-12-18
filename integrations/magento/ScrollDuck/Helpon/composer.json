@@ -1,0 +1,19 @@
+{
+    "name": "scrollduck/helpon",
+    "description": "Adds the Helpon AI shopping assistant widget to a Magento 2 storefront (Luma and Hyvä), with full control over its look from the admin.",
+    "type": "magento2-module",
+    "version": "1.1.0",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "magento/framework": "*",
+        "magento/module-catalog": "*",
+        "magento/module-config": "*",
+        "magento/module-csp": "*",
+        "magento/module-store": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"ScrollDuck\\Helpon\\": ""}
+    }
+}

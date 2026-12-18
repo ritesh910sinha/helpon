@@ -1,0 +1,20 @@
+<?php
+/**
+ * Loads the Helpon widget. Configuration travels in data-* attributes, so no inline
+ * JavaScript is needed (works with strict CSP and with Hyvä).
+ *
+ * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+/** @var \ScrollDuck\Helpon\ViewModel\Assistant $viewModel */
+$viewModel = $block->getData('view_model');
+if (!$viewModel->isEnabled()) {
+    return;
+}
+?>
+<script src="<?= $escaper->escapeUrl($viewModel->getScriptUrl()) ?>"
+        data-api-url="<?= $escaper->escapeHtmlAttr($viewModel->getApiUrl()) ?>"
+        data-site-key="<?= $escaper->escapeHtmlAttr($viewModel->getSiteKey()) ?>"
+        data-page="<?= $escaper->escapeHtmlAttr($viewModel->getPageContextJson()) ?>"
+        data-theme="<?= $escaper->escapeHtmlAttr($viewModel->getThemeJson()) ?>"
+        defer></script>

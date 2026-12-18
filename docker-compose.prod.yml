@@ -1,0 +1,44 @@
+# Production: only Caddy is exposed (80/443, automatic HTTPS). Qdrant and Redis have NO
+# published ports; the API reaches them over Docker's internal network.
+#   HELPON_DOMAIN=chat.example.com docker compose -f docker-compose.prod.yml up -d --build
+services:
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment:
+      HELPON_DOMAIN: ${HELPON_DOMAIN:?set HELPON_DOMAIN, e.g. chat.example.com}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+    restart: unless-stopped
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      APP_ENV: production
+      QDRANT_URL: http://qdrant:6333
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./config:/app/config:ro          # edit tenants/settings without rebuilding
+      - helpon_data:/app/data            # sync state for delta syncs
+    depends_on: [qdrant, redis]
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    volumes: ["qdrant_storage:/qdrant/storage"]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # chat history + rate limits only
+    restart: unless-stopped
+
+volumes:
+  qdrant_storage:
+  helpon_data:
+  caddy_data:
+  caddy_config:

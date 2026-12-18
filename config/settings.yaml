@@ -1,0 +1,52 @@
+# Non-secret tunables. Secrets live in .env.
+ingestion:
+  chunk_size: 800          # tokens
+  chunk_overlap: 120
+  supported_extensions: [".pdf", ".md", ".txt", ".html"]
+
+retrieval:
+  hybrid: true             # dense (meaning) + BM25 (exact words like SKUs), fused with RRF
+  top_k: 20                # candidates per search leg
+  rerank_top_n: 8          # passed to the LLM
+  use_reranker: false
+  score_threshold: 0.2     # minimum dense similarity (applied to the dense leg)
+  relax_filters: true      # if no product matches the filters, search again without them
+
+generation:
+  temperature: 0.1
+  max_tokens: 350
+
+memory:
+  max_turns: 10
+  ttl_seconds: 86400
+
+magento:
+  page_size: 100
+  url_suffix: ".html"
+  include_cms_pages: true
+  skip_cms_pages: ["home", "no-route", "enable-cookies", "privacy-policy-cookie-restriction-mode"]
+  cms_block_identifiers: []        # only these blocks are indexed; most blocks are layout noise
+  variant_attributes: [color, size]   # read from child products of configurables
+  media_base_url: ""               # empty = <store>/media/catalog/product (set for a CDN)
+  product_attributes: [color, size, material, activity, gender, style_general, pattern, climate]
+
+sparse:                    # BM25 parameters for keyword vectors
+  k1: 1.2
+  b: 0.75
+  avg_doc_len: 120         # rough average chunk length in tokens
+
+query_understanding:       # one LLM call: standalone query + filters from the question
+  enabled: true
+  filter_fields: [color, size]   # payload fields the LLM may filter on (plus category_names)
+  facet_cache_seconds: 600
+
+live_data:                 # live price/stock from Magento for the top products in an answer
+  enabled: false           # turn on for a real store; a local Docker Magento is often too slow
+  max_products: 3
+  cache_seconds: 60
+  timeout_seconds: 4       # answer without live data if Magento is slower than this
+
+security:
+  rate_limit_per_minute: 20      # widget requests per visitor IP per site key
+  cors_origins: []               # extra origins besides those in config/tenants.yaml
+  trust_proxy_headers: false     # true behind Caddy/nginx, so X-Forwarded-For gives the visitor IP
