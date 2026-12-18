@@ -4,6 +4,13 @@ A production-oriented RAG (retrieval-augmented generation) chatbot that answers 
 about a store's products and policies, grounded in the store's real data, with sources and product cards.
 First integration: **Magento 2** (Luma and Hyvä). The core is platform-independent.
 
+<p align="center">
+  <img src="docs/assets/helpon-demo.gif" alt="Helpon answering questions on a Magento product page: product details, what goes with it (product cards), a price total, and declining an off-topic question" width="380">
+</p>
+<p align="center"><sub>On a product page: product details, "what goes with this" with real store products,
+a price total, and politely declining an off-topic question. Demo store with Magento's Luma sample data.
+<a href="docs/assets/helpon-demo.mp4">Full-quality video</a>.</sub></p>
+
 ```
                          OFFLINE (ingestion)
  Magento REST ─┐
