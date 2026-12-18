@@ -42,10 +42,10 @@ class FacetCache:
     def __init__(self, store: Any, fields: list[str], ttl: int = 600):
         self.store, self.fields, self.ttl = store, fields, ttl
         self._values: dict[str, list[str]] = {}
-        self._loaded_at = 0.0
+        self._loaded_at: float | None = None    # None = never loaded (monotonic() can be < ttl after boot)
 
     def get(self) -> dict[str, list[str]]:
-        if time.monotonic() - self._loaded_at > self.ttl:
+        if self._loaded_at is None or time.monotonic() - self._loaded_at > self.ttl:
             try:
                 self._values = self.store.facet_values(self.fields)
             except Exception as e:      # keep the last known values

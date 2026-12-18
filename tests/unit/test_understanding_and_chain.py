@@ -103,3 +103,20 @@ def test_viewed_product_categories_reach_the_understanding_prompt():
                      llm=Spy(), understanding=u, use_live=False)
     chain.answer("what goes with it?", context=PageContext(type="product", sku="WS07", name="Juliana"))
     assert "product page of: Juliana (SKU WS07, categories: Women > Tops > Tees)" in seen["prompt"]
+
+
+def test_facet_cache_loads_on_first_use_even_right_after_boot(monkeypatch):
+    """time.monotonic() starts near 0 on a fresh machine (CI runners, new containers)."""
+    from helpon.retrieval import query_understanding as qu
+
+    class Store:
+        calls = 0
+
+        def facet_values(self, fields):
+            Store.calls += 1
+            return {"color": ["White"]}
+
+    monkeypatch.setattr(qu.time, "monotonic", lambda: 5.0)
+    cache = qu.FacetCache(Store(), ["color"], ttl=600)
+    assert cache.get() == {"color": ["White"]}
+    assert cache.get() == {"color": ["White"]} and Store.calls == 1
