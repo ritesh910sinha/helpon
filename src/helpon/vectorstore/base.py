@@ -27,6 +27,13 @@ class SearchFilters:
     scope_sku:   product page mode: only this product + store pages
     include_pages: keep policy/CMS pages in a filtered search, so "white tee, and how
                    long is shipping?" still finds the shipping page
+    within:      the product must ALSO be in one of these categories (e.g. the viewed product's
+                 department "Men"), on top of `categories`
+    exclude_categories: products in any of these categories are left out (e.g. "Tees" when the
+                 shopper asks what goes WITH a tee)
+
+    `within` and `exclude_categories` come from the page the shopper is on, not from their words:
+    they survive filter relaxation, so "no red pants" never turns into women's products.
     """
     attributes: dict[str, list[str]] = field(default_factory=dict)
     categories: list[str] = field(default_factory=list)
@@ -35,10 +42,23 @@ class SearchFilters:
     skus: list[str] = field(default_factory=list)
     scope_sku: str | None = None
     include_pages: bool = True
+    within: list[str] = field(default_factory=list)
+    exclude_categories: list[str] = field(default_factory=list)
 
-    def has_product_constraints(self) -> bool:
+    def has_shopper_constraints(self) -> bool:
+        """Requirements that came from the shopper's question."""
         return bool(any(self.attributes.values()) or self.categories or self.skus
                     or self.price_min is not None or self.price_max is not None)
+
+    def has_product_constraints(self) -> bool:
+        return self.has_shopper_constraints() or bool(self.within or self.exclude_categories)
+
+    def context_only(self) -> "SearchFilters | None":
+        """Only the page-context constraints, for relaxing a search that found nothing."""
+        if not (self.within or self.exclude_categories):
+            return None
+        return SearchFilters(within=list(self.within), exclude_categories=list(self.exclude_categories),
+                             include_pages=self.include_pages)
 
     def describe(self) -> str:
         parts = [f"{k}: {', '.join(v)}" for k, v in self.attributes.items() if v]

@@ -34,16 +34,23 @@ Go into more detail only if the question asks for it.)"""
 
 UNDERSTAND_PROMPT = """You turn a shopper's message into a search request for an online store.
 Return JSON only, in exactly this shape:
-{{"intent": "...", "query": "...", "filters": {{"<field>": ["value"]}}, "categories": ["value"], "price_min": null, "price_max": null}}
+{{"intent": "...", "relation": null, "query": "...", "filters": {{"<field>": ["value"]}}, "categories": ["value"], "exclude_categories": [], "price_min": null, "price_max": null}}
 
 Rules:
 - "intent": "this_product" when the shopper asks about the product they are viewing (features, sizes,
   material, care, price, availability); "find_products" when they want OTHER products (recommendations,
   what to pair or wear with it, alternatives, similar or cheaper items); "store_info" for shipping,
   returns, payment or the company; "search" otherwise.
-- For "find_products" on a product page, write the query for the products that would go with or
-  replace the viewed product (e.g. "women's leggings, joggers and light jackets"), and use the viewed
-  product's categories to choose the right gender/department category filter.
+- "relation" (only for "find_products" on a product page): "complement" when they want things that go
+  WITH the viewed product (pair, match, wear with, complete the look); "alternative" when they want
+  something INSTEAD of it (similar, other colors, cheaper). Otherwise null.
+- For "complement": write the query for DIFFERENT types of products that complete the look, never the
+  same type (viewing a men's tee -> "men's shorts, pants and jackets"; viewing pants -> "tees, tanks
+  and hoodies"), and put the viewed product's own type and similar types in "exclude_categories"
+  (a tee -> ["Tees", "Tanks"]).
+- For "alternative": write the query for the same type of product (e.g. "men's tees").
+- On a product page, keep recommendations in the viewed product's department (e.g. Men); use its
+  categories to choose the category filter.
 - "query": the message rewritten as a standalone search query. Resolve references like "it",
   "that one", "in blue?" using the conversation. Keep the shopper's language.
 - Use ONLY values that appear in the allowed lists below. Map the shopper's words to them

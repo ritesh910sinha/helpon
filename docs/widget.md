@@ -54,6 +54,15 @@ The site key is like a Google Maps key: it identifies the store, it doesn't prov
 check stops other websites from using a store's key in browsers; the rate limit caps abuse from scripts.
 Answers are HTML-escaped in the widget before formatting. Product links and images only accept http(s) URLs.
 
+## Conversation memory
+
+The conversation follows the shopper across page loads and new tabs of the same shop: the widget keeps
+the server session id, the messages, the product cards and whether the chat was open in
+`localStorage` (key `helpon:<site key>`), for 24 hours, the same as the server keeps the history.
+It stores at most the last 30 messages and, for cards, only what a card shows. After a reload an open
+chat reopens without focusing the input, so a phone keyboard doesn't pop up. The ↻ button in the
+header ("New chat") clears it and starts a new server session.
+
 ## Theming: full control over the look
 
 The look is built from four layers. Each one only overrides what it sets; empty values never override.

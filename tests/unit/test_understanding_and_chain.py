@@ -120,3 +120,84 @@ def test_facet_cache_loads_on_first_use_even_right_after_boot(monkeypatch):
     cache = qu.FacetCache(Store(), ["color"], ttl=600)
     assert cache.get() == {"color": ["White"]}
     assert cache.get() == {"color": ["White"]} and Store.calls == 1
+
+
+def _men_store():
+    from helpon.ingestion.models import Document
+    from tests.unit.test_hybrid_and_sync import product
+
+    def with_paths(doc, *paths):
+        doc.metadata["categories"] = list(paths)
+        doc.metadata["category_names"] = sorted({p for path in paths for p in path.split(" > ")})
+        return doc
+
+    tee = with_paths(product("MS10", "Ryker Tee", ["White"], 32), "Men > Tops > Tees", "Promotions > Tees")
+    # Luma-style "related products": more tees, one of them women's
+    tee.metadata["related_skus"] = ["MS11", "WS20"]
+    docs = [tee,
+            with_paths(product("MS11", "Ryker V-neck Tee", ["Gray"], 28), "Men > Tops > Tees"),
+            with_paths(product("WS20", "Minerva Tee", ["Blue"], 32), "Women > Tops > Tees", "Promotions > Tees"),
+            with_paths(product("MT01", "Primo Tank", ["Red"], 29), "Men > Tops > Tanks"),
+            with_paths(product("MSH1", "Apollo Running Short", ["Black"], 32), "Men > Bottoms > Shorts"),
+            with_paths(product("MP01", "Caesar Warm-Up Pant", ["Gray"], 35), "Men > Bottoms > Pants"),
+            with_paths(product("WP01", "Ida Workout Legging", ["Black"], 48), "Women > Bottoms > Pants"),
+            Document(text="Page: Shipping", source="magento:cms_page:shipping", metadata={"type": "cms_page"})]
+    store = memory_store()
+    ingest(store, docs)
+    return store
+
+
+def _chain(store, plan, cfg=CFG):
+    llm = FakeLLM(plan)
+    understanding = QueryUnderstanding(llm, FacetCache(store, ["color", "category_names"]), ["color"])
+    chain = RAGChain(retriever=Retriever(store=store, embedder=FakeEmbedder(), sparse=sparse(), cfg=cfg),
+                     llm=llm, understanding=understanding, use_live=False)
+    return chain, llm
+
+
+def _product_skus(answer):
+    return [r.metadata.get("sku") for r in answer.sources if r.metadata.get("type") == "product"]
+
+
+def test_goes_with_recommends_other_types_in_the_same_department():
+    store = _men_store()
+    chain, llm = _chain(store, {"intent": "find_products", "relation": "complement",
+                                "query": "men's shorts, pants and jackets", "exclude_categories": ["Tanks"]})
+    answer = chain.answer("What goes well with this?",
+                          context=PageContext(type="product", sku="MS10", name="Ryker Tee"))
+    skus = _product_skus(answer)
+    assert set(skus) == {"MSH1", "MP01"}             # men's bottoms only
+    f = answer.prepared.plan.filters
+    assert f.within == ["Men"] and f.exclude_categories == ["Tees", "Tanks"]
+    prompt = llm.last_messages[-1]["content"]
+    assert "DIFFERENT type" in prompt and "Never recommend more Tees" in prompt
+
+
+def test_goes_with_is_detected_without_the_llm_saying_so():
+    store = _men_store()
+    chain, _ = _chain(store, {"intent": "find_products", "query": "men's shorts and pants"})
+    answer = chain.answer("what can I wear it with?",
+                          context=PageContext(type="product", sku="MS10", name="Ryker Tee"))
+    assert answer.prepared.plan.relation == "complement"
+    assert "MS11" not in _product_skus(answer) and "WS20" not in _product_skus(answer)
+
+
+def test_similar_products_stay_same_type_and_department_and_skip_mismatched_related_links():
+    store = _men_store()
+    chain, _ = _chain(store, {"intent": "find_products", "relation": "alternative", "query": "men's tees"})
+    answer = chain.answer("Anything similar but cheaper?",
+                          context=PageContext(type="product", sku="MS10", name="Ryker Tee"))
+    assert _product_skus(answer) == ["MS11"]          # the women's "related product" is not boosted in
+
+
+def test_department_survives_filter_relaxation():
+    store = _men_store()
+    # only a women's tee is Blue: the color requirement is dropped, the department is not
+    chain, _ = _chain(store, {"intent": "find_products", "relation": "complement",
+                              "query": "blue shorts", "filters": {"color": ["Blue"]}},
+                      cfg={**CFG, "score_threshold": None})
+    answer = chain.answer("any blue shorts to go with this?",
+                          context=PageContext(type="product", sku="MS10", name="Ryker Tee"))
+    skus = _product_skus(answer)
+    assert answer.prepared.retrieval.relaxed is True
+    assert skus and set(skus) <= {"MSH1", "MP01", "MT01"}   # still men's, still not tees

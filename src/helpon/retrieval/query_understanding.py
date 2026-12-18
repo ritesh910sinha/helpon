@@ -5,6 +5,7 @@
 Why: semantic search cannot enforce "white, size M, for women". Filters can.
 Why validate: the LLM may invent values ("Ivory"); only values that exist in the store are kept.
 """
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -16,6 +17,15 @@ from helpon.vectorstore.base import SearchFilters
 log = get_logger(__name__)
 CATEGORY_FIELD = "category_names"
 INTENTS = {"this_product", "find_products", "store_info", "search"}
+RELATIONS = {"complement", "alternative"}
+# Fallback when the LLM gives no relation: "what goes with it" vs "something similar/cheaper".
+_COMPLEMENT = re.compile(
+    r"go(es)?\s+(well\s+)?with|pair|match|wear\s+(it\s+)?with|complete\s+the\s+look|outfit|style\s+it"
+    r"|passer\s+(til|med)|matche|kombiner|sammen\s+med", re.IGNORECASE)
+
+
+def guess_relation(question: str) -> str:
+    return "complement" if _COMPLEMENT.search(question) else "alternative"
 
 
 @dataclass
@@ -34,6 +44,8 @@ class QueryPlan:
     llm_used: bool = False
     intent: str = "search"            # this_product | find_products | store_info | search
     related_to: str | None = None     # SKU the shopper wants matching/alternative products for
+    relation: str | None = None       # complement ("goes with") | alternative ("similar, cheaper")
+    exclude_categories: list[str] = field(default_factory=list)   # e.g. ["Tanks"] for a tee, from the LLM
 
 
 class FacetCache:
@@ -88,6 +100,8 @@ class QueryUnderstanding:
             plan = self._llm_plan(question, history, context, self.facets.get())
             if plan.intent == "find_products":
                 plan.related_to = context.sku
+                if plan.relation not in RELATIONS:
+                    plan.relation = guess_relation(question)
                 return plan
             query = plan.query if plan.llm_used else f"{context.name or context.sku}: {question}"
             return QueryPlan(query, scoped, plan.llm_used, plan.intent)
@@ -122,8 +136,11 @@ class QueryUnderstanding:
         )
         intent = str(data.get("intent") or "search")
         intent = intent if intent in INTENTS else "search"
+        relation = str(data.get("relation") or "").strip().lower()
         return QueryPlan(query, filters if filters.has_product_constraints() else None, llm_used=True,
-                         intent=intent)
+                         intent=intent, relation=relation if relation in RELATIONS else None,
+                         exclude_categories=_canonical(data.get("exclude_categories", []),
+                                                       facets.get(CATEGORY_FIELD, [])))
 
 
 def get_query_understanding(store: Any, llm: Any) -> QueryUnderstanding:

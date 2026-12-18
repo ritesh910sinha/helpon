@@ -32,15 +32,15 @@
   var TEXT = {
     en: { launcher: "Ask us", placeholder: "Ask a question…", send: "Send", close: "Close chat",
           error: "Sorry, something went wrong. Please try again.", busy: "Please wait a moment and try again.",
-          inStock: "In stock", outOfStock: "Out of stock", title: "Shopping assistant" },
+          inStock: "In stock", outOfStock: "Out of stock", title: "Shopping assistant", newChat: "New chat" },
     no: { launcher: "Spør oss", placeholder: "Still et spørsmål…", send: "Send", close: "Lukk chat",
           error: "Beklager, noe gikk galt. Prøv igjen.", busy: "Vent litt og prøv igjen.",
-          inStock: "På lager", outOfStock: "Utsolgt", title: "Kundeassistent" }
+          inStock: "På lager", outOfStock: "Utsolgt", title: "Kundeassistent", newChat: "Ny samtale" }
   };
 
   // Names stores can target with ::part(...). Keep stable: they are a public styling API.
   var PARTS = ["launcher", "launcher-icon", "launcher-label", "panel", "header", "header-logo",
-    "header-title", "header-subtitle", "close", "log", "message", "message-bot", "message-user",
+    "header-title", "header-subtitle", "new-chat", "close", "log", "message", "message-bot", "message-user",
     "chips", "chip", "form", "input", "send", "cards", "card", "card-image", "card-body",
     "card-title", "card-price", "card-stock", "card-button"];
 
@@ -62,10 +62,16 @@
     auto: { enabled: false, primary_var: "--color-primary", use_page_font: true }
   };
 
+  // The conversation survives page loads and new tabs of the same shop (localStorage), for as long as
+  // the server keeps its history (24 h). "New chat" clears it. Kept small: last MAX_SAVED messages,
+  // and for cards only the fields a card shows.
+  var HISTORY_MS = 24 * 60 * 60 * 1000, MAX_SAVED = 30;
   var storage = {
-    get: function (k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } },
-    set: function (k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* private mode, full */ } },
+    remove: function (k) { try { window.localStorage.removeItem(k); } catch (e) { /* ignore */ } }
   };
+  var CARD_FIELDS = ["index", "type", "url", "title", "image_url", "price", "in_stock"];
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -126,6 +132,7 @@
     ".titles{flex:1;min-width:0}.title{font-weight:700;font-size:15px;display:block}",
     ".subtitle{display:block;font-size:12px;opacity:.85}",
     ".x{background:transparent;border:0;color:inherit;font-size:22px;line-height:1;cursor:pointer}",
+    ".renew{font-size:18px;opacity:.85}.renew:hover{opacity:1}",
     ".log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--hp-surface)}",
     ".msg{max-width:88%;padding:9px 12px;border-radius:calc(var(--hp-radius) * .8);line-height:1.45;word-wrap:break-word}",
     ".bot{align-self:flex-start;background:var(--hp-bot-bg);color:var(--hp-bot-text);border:1px solid var(--hp-border)}",
@@ -169,7 +176,29 @@
     this.config = { language: "en", greeting: "", starter_prompts: {}, currency: "" };
     this.busy = false;
     this.sessionKey = "helpon:" + this.siteKey;
+    this.state = this.loadState();
   }
+
+  Widget.prototype.loadState = function () {
+    var empty = { session_id: null, messages: [], open: false, t: Date.now() };
+    try {
+      var st = JSON.parse(storage.get(this.sessionKey) || "null");
+      if (!st || typeof st !== "object" || !Array.isArray(st.messages)) return empty;
+      if (Date.now() - (st.t || 0) > HISTORY_MS) { storage.remove(this.sessionKey); return empty; }
+      return st;
+    } catch (e) { return empty; }
+  };
+
+  Widget.prototype.saveState = function () {
+    this.state.t = Date.now();
+    this.state.messages = this.state.messages.slice(-MAX_SAVED);
+    storage.set(this.sessionKey, JSON.stringify(this.state));
+  };
+
+  Widget.prototype.remember = function (msg) {
+    this.state.messages.push(msg);
+    this.saveState();
+  };
 
   Widget.prototype.t = function (key) {
     var lang = (this.config.language || "en").slice(0, 2);
@@ -281,6 +310,11 @@
     titles.appendChild(this.el("span", "title", "header-title", title));
     if (th.header.subtitle) titles.appendChild(this.el("span", "subtitle", "header-subtitle", th.header.subtitle));
     head.appendChild(titles);
+    var newBtn = this.el("button", "x renew", "new-chat", "\u21bb");
+    newBtn.type = "button";
+    newBtn.title = this.t("newChat");
+    newBtn.setAttribute("aria-label", this.t("newChat"));
+    head.appendChild(newBtn);
     var closeBtn = this.el("button", "x", "close", "\u00d7");
     closeBtn.type = "button";
     closeBtn.setAttribute("aria-label", this.t("close"));
@@ -314,6 +348,7 @@
 
     launcher.addEventListener("click", function () { self.open(); });
     closeBtn.addEventListener("click", function () { self.close(); });
+    newBtn.addEventListener("click", function () { self.reset(); });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var q = self.input.value.trim();
@@ -321,8 +356,30 @@
     });
     root.addEventListener("keydown", function (e) { if (e.key === "Escape") self.close(); });
 
+    this.restore();
+  };
+
+  // greeting + saved conversation (or starter chips when there is none)
+  Widget.prototype.restore = function () {
+    var self = this;
+    this.log.innerHTML = "";
     if (this.config.greeting) this.addMessage("bot", format(this.config.greeting));
-    this.renderChips();
+    this.state.messages.forEach(function (m) {
+      if (m.who === "me") { self.addMessage("me", esc(m.text)); return; }
+      self.addMessage("bot", format(m.text));
+      if (m.sources && m.sources.length) self.renderCards(m.sources, m.text);
+    });
+    if (this.state.messages.length) this.chips.style.display = "none";
+    else this.renderChips();
+    if (this.state.open) this.open(null, { focus: false });
+  };
+
+  Widget.prototype.reset = function () {
+    storage.remove(this.sessionKey);
+    this.state = { session_id: null, messages: [], open: true, t: Date.now() };
+    this.saveState();
+    this.restore();
+    this.input.focus();
   };
 
   Widget.prototype.renderChips = function () {
@@ -350,11 +407,14 @@
     });
   };
 
-  Widget.prototype.open = function (prompt) {
+  Widget.prototype.open = function (prompt, opts) {
     if (!this.panel) return;
     this.panel.classList.add("open");
     this.launcher.style.display = "none";
-    this.input.focus();
+    this.log.scrollTop = this.log.scrollHeight;
+    // reopening after a page load must not pop up the phone keyboard
+    if (!opts || opts.focus !== false) this.input.focus();
+    if (!this.state.open) { this.state.open = true; this.saveState(); }
     if (prompt) this.send(prompt);
   };
 
@@ -363,6 +423,8 @@
     this.panel.classList.remove("open");
     if (this.theme.launcher.show !== false) this.launcher.style.display = "";
     this.launcher.focus();
+    this.state.open = false;
+    this.saveState();
   };
 
   Widget.prototype.addMessage = function (who, html) {
@@ -384,9 +446,10 @@
     this.setBusy(true);
     this.chips.style.display = "none";
     this.addMessage("me", esc(text));
+    this.remember({ who: "me", text: text });
     var bubble = this.addMessage("bot", '<span class="dots"></span>');
     var answer = "";
-    var body = { message: text, session_id: storage.get(this.sessionKey) || undefined };
+    var body = { message: text, session_id: this.state.session_id || undefined };
     if (this.page && (this.page.type || this.page.sku)) body.context = this.page;
 
     return fetch(this.apiUrl + "/api/v1/widget/chat/stream", {
@@ -404,8 +467,15 @@
         } else if (ev.error) {
           bubble.innerHTML = esc(ev.error);
         } else if (ev.done) {
-          if (ev.session_id) storage.set(self.sessionKey, ev.session_id);
+          if (ev.session_id) self.state.session_id = ev.session_id;
           self.renderCards(ev.sources || [], answer);
+          self.remember({ who: "bot", text: answer, sources: (ev.sources || []).filter(function (x) {
+            return x && x.type === "product";
+          }).map(function (x) {
+            var o = {};
+            CARD_FIELDS.forEach(function (k) { if (x[k] !== undefined && x[k] !== null) o[k] = x[k]; });
+            return o;
+          }) });
         }
       });
     }).catch(function (e) {

@@ -1,4 +1,5 @@
 """Retrieval: hybrid search with filters, automatic filter relaxation, optional reranking."""
+import dataclasses
 from dataclasses import dataclass
 from typing import Any
 
@@ -36,18 +37,29 @@ class Retriever:
         dense = self.embedder.embed_query(query)
         sparse = self.sparse.encode_query(query) if self.sparse else None
 
+        def has_products(rs: list[SearchResult]) -> bool:
+            return any(r.metadata.get("type") == "product" for r in rs)
+
         results = self.store.search(dense, sparse, top_k, filters, threshold)
         relaxed = False
         if (filters and filters.has_product_constraints() and self.cfg.get("relax_filters", True)
-                and not any(r.metadata.get("type") == "product" for r in results)):
-            # Nothing matches every requirement: search without them, and tell the LLM
-            # so it can say "no white one, but here are the closest".
-            results = self.store.search(dense, sparse, top_k, None, threshold)
-            relaxed = True
+                and not has_products(results)):
+            # Nothing matches every requirement: drop the shopper's requirements, keep the page
+            # context (department, "not another tee"), and tell the LLM so it can say
+            # "no white one, but here are the closest".
+            relaxed = filters.has_shopper_constraints()
+            base = filters.context_only()
+            results = self.store.search(dense, sparse, top_k, base, threshold)
+            if base is not None and not has_products(results):
+                results = self.store.search(dense, sparse, top_k, None, threshold)
+                relaxed = True
 
         if boost_skus:
-            boosted = self.store.search(dense, sparse, top_k,
-                                        SearchFilters(skus=boost_skus, include_pages=False), None)
+            # the store's own cross-sells first, but only those that fit the same constraints
+            # (Magento "related products" are often just more of the same, or another gender)
+            scope = (dataclasses.replace(filters, skus=boost_skus, include_pages=False) if filters
+                     else SearchFilters(skus=boost_skus, include_pages=False))
+            boosted = self.store.search(dense, sparse, top_k, scope, None)
             seen = {r.id for r in boosted}
             results = boosted + [r for r in results if r.id not in seen]
         if exclude_skus:

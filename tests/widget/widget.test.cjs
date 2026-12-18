@@ -157,3 +157,63 @@ test("data-theme on the script tag (Magento module) is read", async () => {
   await window.Helpon._widget.ready;
   assert.equal(window.document.getElementById("helpon-root").style.getPropertyValue("--hp-primary"), "#8a6d1d");
 });
+
+// ---------------------------------------------------------------- conversation memory
+const CARD_SOURCES = [{ index: 1, type: "product", title: "Juliana Tee", url: "https://shop.example/juliana.html",
+  image_url: "https://shop.example/j.jpg", price: 42, snippet: "long text that is not saved" }];
+
+async function reload(window) {
+  window.document.getElementById("helpon-root").remove();
+  const w = window.Helpon.init({ apiUrl: "https://chat.example", siteKey: "pk_test",
+    page: { type: "product", sku: "WS07", name: "Juliana" } });
+  await w.ready;
+  return { w, root: window.document.getElementById("helpon-root").shadowRoot };
+}
+
+test("conversation, cards and open state survive a page reload", async () => {
+  const { window, w, calls } = await setup({ events: [{ token: "See [1]" },
+    { done: true, session_id: "s1", sources: CARD_SOURCES }] });
+  w.open();
+  await w.send("Tell me about it");
+  const saved = JSON.parse(window.localStorage.getItem("helpon:pk_test"));
+  assert.equal(saved.session_id, "s1");
+  assert.equal(saved.messages.length, 2);
+  assert.equal(saved.messages[1].sources[0].snippet, undefined);   // only card fields are kept
+
+  const again = await reload(window);
+  const msgs = [...again.root.querySelectorAll(".msg")].map((m) => m.textContent);
+  assert.deepEqual(msgs, ["Hi!", "Tell me about it", "See 1"]);
+  assert.equal(again.root.querySelectorAll('[part="card"]').length, 1);
+  assert.ok(again.root.querySelector(".panel").classList.contains("open"));
+  assert.equal(again.root.querySelector(".chips").style.display, "none");
+
+  await again.w.send("And in white?");                            // same server session continues
+  const body = JSON.parse(calls[calls.length - 1].opts.body);
+  assert.equal(body.session_id, "s1");
+});
+
+test("closed panel stays closed after reload; New chat clears the conversation", async () => {
+  const { window, w } = await setup();
+  w.open();
+  await w.send("Hi there");
+  w.close();
+  const again = await reload(window);
+  assert.ok(!again.root.querySelector(".panel").classList.contains("open"));
+  again.root.querySelector('[part="new-chat"]').click();
+  const msgs = [...again.root.querySelectorAll(".msg")].map((m) => m.textContent);
+  assert.deepEqual(msgs, ["Hi!"]);
+  const saved = JSON.parse(window.localStorage.getItem("helpon:pk_test"));
+  assert.equal(saved.session_id, null);
+  assert.equal(saved.messages.length, 0);
+});
+
+test("a conversation older than 24 hours is not restored", async () => {
+  const { window, w } = await setup();
+  await w.send("Old question");
+  const saved = JSON.parse(window.localStorage.getItem("helpon:pk_test"));
+  saved.t = Date.now() - 25 * 60 * 60 * 1000;
+  window.localStorage.setItem("helpon:pk_test", JSON.stringify(saved));
+  const again = await reload(window);
+  const msgs = [...again.root.querySelectorAll(".msg")].map((m) => m.textContent);
+  assert.deepEqual(msgs, ["Hi!"]);
+});

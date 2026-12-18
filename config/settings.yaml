@@ -40,6 +40,11 @@ query_understanding:       # one LLM call: standalone query + filters from the q
   filter_fields: [color, size]   # payload fields the LLM may filter on (plus category_names)
   facet_cache_seconds: 600
 
+recommendations:           # "what goes with this?" / "something similar?" on a product page
+  # Top-level categories that are departments. Recommendations stay inside the viewed product's
+  # department. Empty = the top of the product's deepest category path ("Men > Tops > Tees" -> Men).
+  departments: []           # e.g. [Men, Women, Gear]
+
 live_data:                 # live price/stock from Magento for the top products in an answer
   enabled: false           # turn on for a real store; a local Docker Magento is often too slow
   max_products: 3

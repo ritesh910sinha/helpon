@@ -36,15 +36,20 @@ def build_filter(f: SearchFilters | None) -> qm.Filter | None:
                         for k, v in f.attributes.items() if v]
     if f.categories:
         conds.append(qm.FieldCondition(key="category_names", match=qm.MatchAny(any=f.categories)))
+    if f.within:
+        conds.append(qm.FieldCondition(key="category_names", match=qm.MatchAny(any=f.within)))
     if f.skus:
         conds.append(qm.FieldCondition(key="sku", match=qm.MatchAny(any=f.skus)))
     if f.price_max is not None:      # cheapest variant must be within budget
         conds.append(qm.FieldCondition(key="price", range=qm.Range(lte=f.price_max)))
     if f.price_min is not None:      # most expensive variant must reach the minimum
         conds.append(qm.FieldCondition(key="price_max", range=qm.Range(gte=f.price_min)))
-    if not conds:
+    must_not: list[Any] = []
+    if f.exclude_categories:
+        must_not.append(qm.FieldCondition(key="category_names", match=qm.MatchAny(any=f.exclude_categories)))
+    if not conds and not must_not:
         return None
-    products = qm.Filter(must=conds)
+    products = qm.Filter(must=conds or None, must_not=must_not or None)
     return qm.Filter(should=[products, pages]) if f.include_pages else products
 
 
